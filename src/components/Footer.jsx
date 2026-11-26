@@ -35,7 +35,7 @@ export default function Footer() {
               href="mailto:hola@zstephanie.com" 
               className="inline-flex items-center justify-center px-6 py-2.5 rounded-full border border-brand-ivory/20 bg-brand-dark text-text-primary hover:border-brand-ivory/60 transition-colors text-sm font-medium"
             >
-              hola@zstephanie.com
+              hola@soyzs.com
             </a>
           </div>
 
