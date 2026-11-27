@@ -1,42 +1,109 @@
-Portafolio Web — Zstephanie Rodríguez
+# Portafolio Web — Zstephanie Rodríguez
 
-Portafolio profesional de Zullymar Stephanie Rodríguez (Productora de Contenido Digital, Diseñadora y Social Media Manager), desarrollado con React, Vite, Tailwind CSS y gestionado mediante Sanity CMS.
+Portafolio profesional de **Zullymar Stephanie Rodríguez**, productora de contenido digital, diseñadora y social media manager. Es una SPA hecha con **React 19**, **Vite 8** y **Tailwind CSS 4**, cuyos proyectos se administran desde **Sanity CMS**.
 
-🌐 Entornos y URLs
+| | |
+| --- | --- |
+| **Sitio en producción** | [https://soyzs.com](https://soyzs.com) |
+| **Panel de administración (Sanity Studio)** | [https://studio.soyzs.com](https://studio.soyzs.com) (requiere una cuenta autorizada en Sanity) |
 
-Sitio Web en Producción: https://soyzs.com
+---
 
-Panel Administrativo (Sanity Studio): https://studio.soyzs.com (requiere iniciar sesión con cuenta autorizada en Sanity)
+## Funcionalidades
 
-🏗️ Arquitectura y Despliegue
+- Portada, listado de proyectos, experiencia, formación y habilidades en una sola página con navegación por secciones y menú móvil.
+- Página de detalle por proyecto en `/proyectos/:slug`, con tres formatos de publicación: **imagen única**, **carrusel** y **reel (video vertical)**.
+- Material extra por proyecto: versiones del logo, galería tipo Instagram y manual de marca en PDF.
+- Animaciones con Framer Motion y tipografías autoalojadas (Inter y Playfair Display).
+- Página 404 propia.
 
-El repositorio funciona como un monorepo con dos aplicaciones desplegadas de forma independiente en Vercel y gestionadas bajo Cloudflare DNS:
+## Stack
 
-Frontend Público (/): Aplicación SPA construida con Vite + React + Tailwind CSS que consume los datos públicos desde la API/CDN de Sanity (dataset: production).
+| Capa | Tecnología |
+| --- | --- |
+| UI | React 19 + React Router 7 |
+| Build / dev server | Vite 8 con `@vitejs/plugin-react` |
+| Estilos | Tailwind CSS 4 (`@tailwindcss/vite`) |
+| Animaciones | Framer Motion 12 |
+| Contenido | Sanity (`@sanity/client`, `@sanity/image-url`) |
+| Hosting | Vercel (dos proyectos: frontend y Studio) |
+| Dominio / DNS | `soyzs.com` (Cloudflare) |
 
-CMS (sanity/): Instancia de Sanity Studio desplegada como proyecto separado en Vercel bajo el subdominio studio.soyzs.com para la gestión de proyectos, experiencia y contenido multimedia.
+## Arquitectura
 
-💻 Desarrollo Local
+El repositorio es un monorepo con dos aplicaciones que se despliegan por separado en Vercel:
 
-Requisitos previos
+```text
+portafolio-zstephanie/
+├── src/                      # Frontend público (Vite + React)
+│   ├── components/           # Header, Hero, Proyectos, Timeline, Skills, Footer, MobileMenu...
+│   ├── pages/                # ProjectDetail, NotFound
+│   ├── data/content.js       # Navegación, texto del hero, experiencia, formación y habilidades
+│   ├── client.js             # Cliente de Sanity (lectura pública)
+│   └── App.jsx               # Rutas
+├── public/                   # Estáticos (favicon, imagen del hero)
+├── sanity/                   # Sanity Studio (proyecto independiente)
+│   ├── schemaTypes/project.js  # Esquema "Proyectos"
+│   └── sanity.config.js
+├── index.html                # Metadatos SEO / Open Graph
+└── vite.config.ts
+```
 
-Node.js 20+ y pnpm (o npm)
+- **Frontend (`/`)**: lee los proyectos desde la API/CDN de Sanity (dataset `production`). Los textos de experiencia, formación y habilidades se editan en `src/data/content.js`.
+- **CMS (`sanity/`)**: Studio desplegado como proyecto aparte en `studio.soyzs.com`. Desde ahí se crean y editan los proyectos.
 
-1. Ejecutar el Frontend
+### Modelo de contenido (`project`)
 
-pnpm install
-pnpm dev
+| Campo | Descripción |
+| --- | --- |
+| `title`, `slug` | Título y URL del proyecto (obligatorios) |
+| `description` | Copy del proyecto |
+| `mediaType` | `image`, `carousel` o `reel` |
+| `mainImages` | Imágenes principales (una o varias) |
+| `reelVideo` | Video MP4 vertical (solo para `reel`) |
+| `logos` | Versiones del logo |
+| `gallery` | Galería de imágenes para la cuadrícula final |
+| `brandManual` | Manual de marca en PDF |
 
+## Desarrollo local
 
-2. Ejecutar Sanity Studio en local
+**Requisitos:** Node.js 20.19+ o 22.12+ (los pide Vite 8) y npm o pnpm.
 
+```bash
+# Frontend
+npm install
+npm run dev          # servidor de desarrollo
+npm run build        # build de producción en dist/
+npm run preview      # sirve el build localmente
+
+# Sanity Studio
 cd sanity
-pnpm install
-pnpm dev
+npm install          # o pnpm install
+npm run dev
+```
 
+## Configuración de Sanity
 
-🔒 Notas de Configuración (CORS y Variables)
+- El `projectId` y el `dataset` están definidos en `src/client.js` y en `sanity/sanity.config.js`. Si cambias de proyecto de Sanity, actualiza ambos archivos.
+- **Orígenes CORS permitidos** en Sanity: `https://soyzs.com` y `https://www.soyzs.com` (lectura pública), y `https://studio.soyzs.com` (con credenciales, para la autenticación del Studio). Si pruebas en local, agrega `http://localhost:5173`.
 
-Orígenes CORS permitidos en Sanity: https://soyzs.com, https://www.soyzs.com (lectura pública) y https://studio.soyzs.com (con credenciales habilitadas para autenticación del Studio).
+## Despliegue en Vercel
 
-Las variables de entorno (VITE_SANITY_PROJECT_ID, VITE_SANITY_DATASET) se gestionan directamente en la configuración del proyecto en Vercel y en el archivo .env local (ignorado por Git).
+| Ajuste | Frontend | Studio |
+| --- | --- | --- |
+| Root Directory | `/` | `sanity` |
+| Framework Preset | Vite | Otro |
+| Build Command | `npm run build` | `npm run build` |
+| Output Directory | `dist` | `dist` |
+
+Cada `push` a `main` genera un nuevo despliegue.
+
+### Notas
+
+- Mantén **un solo gestor de paquetes** por aplicación. Si hay `pnpm-lock.yaml` y `package-lock.json` a la vez, Vercel elige uno y el otro queda desactualizado.
+- Vite 8 requiere Node 20.19+ / 22.12+; configura esa versión en Vercel (Settings → Build and Deployment → Node.js Version).
+- No actives `pnpm.supportedArchitectures` ni equivalentes: impiden instalar los binarios nativos de Linux que necesita Vercel.
+
+## Licencia
+
+Proyecto privado. Todos los derechos reservados.
